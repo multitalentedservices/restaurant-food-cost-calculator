@@ -141,3 +141,37 @@ Built in `~/workspace/appdev-builds/restaurant-food-cost-calculator/`: `index.ht
 > **PASS — QA-done.** The build passed the §4 A–H verification pass (items C and the field half of E recorded as not-applicable/untested for a non-hosted sample, in the open). One P1 defect was found by QA, fixed, and re-verified inside this pass. **This sample is NOT "complete": under §4 the only status it may carry is QA-done. Client-done — and therefore "complete" — requires Asad's own review (Gate H), which is now requested.** Nothing in this verdict covers hosting, a live backend, or physical-device rendering; those are untested, not passed.
 
 **Stage 5 result: PASS (QA-done) — passes to Stage 6 delivery pack. Client-done pending Asad.**
+
+---
+
+## STAGE 6 — GATE H · Delegated self-pass by Muse (Asad's order, 2026-11-23)
+
+**Delegation:** Asad Ali, 2026-11-23 ~11:39 am PKT — "Tum khud Netlify par laga kar khud manually check kiya karna, aur khud hi pass bhi — aur repository mein save bhi." Gate H for this build was delegated: Muse deploys, manually checks the LIVE site himself, passes it himself, and saves it to its repo. AICOS-181's Stage-5 PASS stands underneath.
+
+**Route (facts, as they happened):** The first Gate H execution was blocked at deploy (no Netlify route from the VM). A Netlify Drop deploy then went live (https://thriving-dragon-a707fa.netlify.app, Deploy ID 6922fbce7dbfbc0e7daa15ca, 2026-11-23 11:42 am PKT) but unclaimed Drop sites are password-gated ("Password protected site" — the calculator was not viewable) and the Drop page warned the unclaimed site expires in 1 hour; claiming it needed a Netlify login step from Asad, which his order excludes. **Final route: GitHub Pages** — the repo was required for Gate H anyway, gh is authenticated as `multitalentedservices`, and Pages needed nothing from Asad.
+
+**Repository:** https://github.com/multitalentedservices/restaurant-food-cost-calculator (PUBLIC — free demo/lead-magnet; Repository Rule's public-for-demo clause; Pages on a free account requires a public repo). Complete per the Repository Rule + Build Quality Standard: full source, README with screenshots section, BUILD-REPORT.md, this record, `docs/architecture.md` (layered structure + diagram), `screenshots/` incl. live captures.
+**Live URL (confirmed from the Pages API, not assumed):** https://multitalentedservices.github.io/restaurant-food-cost-calculator/
+
+**Manual live verification — driven on the LIVE Pages URL with the house screenshot engine (Playwright/Chromium), 2026-11-23:**
+
+| # | Test case (inputs entered on the live page) | Expected (hand-computed independently) | Got (live) | Result |
+|---|---|---|---|---|
+| 1 | Sales 2,400,000 · 2 branches · food-cost 38% (pct mode) · manual · target 31 · waste 5 · billing 2.0 · POS-reduction 40 | spend 9,12,000 · gap 1,68,000 · billing 48,000 · waste 9,120 · **total 2,25,120/mo · 27,01,440/yr** · per branch 1,12,560 · saving 10,80,576 | gap PKR 1,68,000 · billing PKR 48,000 · waste PKR 9,120 · total PKR 2,25,120 · per branch PKR 1,12,560 · year PKR 27,01,440 · saving PKR 10,80,576 | **PASS — every line** |
+| 2 | Sales 1,000,000 · 1 branch · spend mode 3,40,000 (→34%) · known loss 25,000 · POS-reduction 50 | gap 30,000 · known figure replaces billing+waste · **total 55,000/mo · 6,60,000/yr** · saving 3,30,000 | gap PKR 30,000 · known PKR 25,000 · total PKR 55,000 · per branch PKR 55,000 · year PKR 6,60,000 · saving PKR 3,30,000 | **PASS — every line** |
+| 3 | Sales 7,50,000 · 3 branches · food-cost 29% (below target) · basic · waste 6 · billing 0.8 · POS-reduction 40 | gap **0** (floor) · billing 6,000 · waste 4,350 · total 10,350/mo · 1,24,200/yr · per branch 3,450 · saving 49,680 | gap PKR 0 · billing PKR 6,000 · waste PKR 4,350 · total PKR 10,350 · per branch PKR 3,450 · year PKR 1,24,200 · saving PKR 49,680 | **PASS — every line** |
+
+**Edge cases (live):** empty submit → field-level error, result stays hidden — PASS · zero sales → rejected with field error — PASS · sales above the engine's designed sanity cap (99,999,999,999 > PKR 10 billion cap in `engine.js`) → graceful field error "That figure looks too large — check for an extra zero.", no crash — PASS (designed behaviour; the first Gate H edge test used an over-cap figure and was corrected, not the build) · just under the cap (sales 9,999,999,999 · 200 branches · food-cost 90%) → total PKR 6,73,99,99,999 · year PKR 80,87,99,99,992, matching hand maths — PASS · no NaN / Infinity / undefined text anywhere; zero page errors.
+
+**External calls (live):** all 42 network requests recorded during the full desktop pass — **zero third-party origins**; every resource (fonts, logo, CSS, JS) served from the Pages origin. Self-hosting confirmed live.
+
+**Responsive (live):** phone viewport (390 px) sample run reproduces the desktop totals exactly (2,25,120) with **no horizontal overflow**.
+
+**Live screenshots filed:** `screenshots/live-desktop-form.png` · `screenshots/live-desktop-result.png` · `screenshots/live-mobile-form.png` · `screenshots/live-mobile-result.png` (full-page, from the live URL; the desktop result was also read back visually — bill layout, figures and the single POS CTA render as designed).
+
+**Honest limits of this pass:** verified in headless Chromium only (the house engine) — physical devices and Safari/Firefox/Edge remain untested, as recorded at Stage 5; field Core Web Vitals on the hosted page were not measured in this pass. The lead form still stores locally only (the documented production backend attach point is not built) — the page discloses this next to the form.
+
+### GATE H VERDICT
+> **GATE H — PASS** (delegated by Asad 2026-11-23; deploy + manual live check + self-pass by Muse). The build is live on GitHub Pages and saved in its own repo with complete files and docs. Status moves from QA-done to **Client-done** under the delegation. Per the approved Build Plan, this PASS is the unlock: **Phase-1 builds are now UNLOCKED.**
+
+**Stage 6 result: GATE H PASS — build complete and live. Recorded 2026-11-23.**
