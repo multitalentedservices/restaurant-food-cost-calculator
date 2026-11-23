@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restaurant Food-Cost &amp; POS Cost Calculator — BalanceBit Solutions</title>
+<meta name="description" content="A free BalanceBit tool for restaurant owners: see what food-cost leakage and billing errors cost your restaurant every month — itemised like a bill, with every assumption shown.">
+<link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header class="site-header">
+  <img class="logo" src="assets/balancebit-logo.png" alt="BalanceBit Solutions" width="478" height="160">
+  <p class="header-tag">A free tool for restaurant owners</p>
+</header>
+
+<main class="page">
+
+  <section class="intro">
+    <h1>What is your current setup quietly costing you?</h1>
+    <p class="lede">Food-cost leakage and billing errors rarely show up as a line in your accounts — they just leave, a little every day. Enter your real numbers and see the loss <strong>itemised like a bill</strong>. Every figure is an estimate, and every assumption behind it is shown and adjustable.</p>
+  </section>
+
+  <div class="layout">
+
+    <!-- ============ CALCULATOR ============ -->
+    <section class="card calc-card" aria-labelledby="calc-heading">
+      <h2 id="calc-heading" class="card-title">Your restaurant, your numbers</h2>
+
+      <form id="calc-form" novalidate>
+        <div class="field">
+          <label for="sales">Monthly sales — all branches (PKR)</label>
+          <input type="number" id="sales" name="sales" inputmode="decimal" min="0" placeholder="e.g. 2,400,000" autocomplete="off">
+          <p class="field-error" id="err-sales" hidden></p>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="branches">Number of branches</label>
+            <input type="number" id="branches" name="branches" inputmode="numeric" min="1" max="200" placeholder="e.g. 2" autocomplete="off">
+            <p class="field-error" id="err-branches" hidden></p>
+          </div>
+          <div class="field">
+            <label for="billingStaff">Staff working on billing</label>
+            <input type="number" id="billingStaff" name="billingStaff" inputmode="numeric" min="0" max="500" placeholder="e.g. 3" autocomplete="off">
+            <p class="field-error" id="err-billingStaff" hidden></p>
+          </div>
+        </div>
+
+        <fieldset class="field">
+          <legend>Ingredient cost — enter it your way</legend>
+          <div class="mode-toggle" role="radiogroup" aria-label="Ingredient cost entry mode">
+            <label class="mode-option">
+              <input type="radio" name="costMode" value="pct" checked>
+              <span>As food-cost %</span>
+            </label>
+            <label class="mode-option">
+              <input type="radio" name="costMode" value="spend">
+              <span>As monthly spend (PKR)</span>
+            </label>
+          </div>
+          <div id="cost-pct-wrap">
+            <label for="foodCostPct">Your average food-cost %</label>
+            <input type="number" id="foodCostPct" name="foodCostPct" inputmode="decimal" min="0" max="95" placeholder="e.g. 38" autocomplete="off">
+            <p class="field-hint">Healthy restaurants usually run 28–35%. <span class="src">Benchmark: 7shifts restaurant metrics guide.</span></p>
+            <p class="field-error" id="err-foodCostPct" hidden></p>
+          </div>
+          <div id="cost-spend-wrap" hidden>
+            <label for="ingredientSpend">Monthly ingredient spend (PKR)</label>
+            <input type="number" id="ingredientSpend" name="ingredientSpend" inputmode="decimal" min="0" placeholder="e.g. 912,000" autocomplete="off">
+            <p class="field-error" id="err-ingredientSpend" hidden></p>
+          </div>
+        </fieldset>
+
+        <div class="field">
+          <label for="billingMethod">Current billing method</label>
+          <select id="billingMethod" name="billingMethod">
+            <option value="manual">Manual — paper bills / handwritten</option>
+            <option value="basic">Basic software — spreadsheet or simple app</option>
+            <option value="none">None — no fixed billing system</option>
+          </select>
+          <p class="field-error" id="err-billingMethod" hidden></p>
+        </div>
+
+        <div class="field">
+          <label for="knownLoss">Known monthly loss from billing errors + wastage (PKR) <span class="optional">— optional</span></label>
+          <input type="number" id="knownLoss" name="knownLoss" inputmode="decimal" min="0" placeholder="Only if you already track it" autocomplete="off">
+          <p class="field-hint">If you fill this in, your own figure replaces the two assumption-based lines below — it is never mixed with them.</p>
+          <p class="field-error" id="err-knownLoss" hidden></p>
+        </div>
+
+        <details class="assumptions" id="assumptions-box">
+          <summary>Assumptions — shown in the open, change any of them</summary>
+          <div class="assumption-grid">
+            <div class="field">
+              <label for="targetPct">Target food-cost % <span class="kind">Benchmark</span></label>
+              <input type="number" id="targetPct" inputmode="decimal" step="0.1">
+              <p class="field-hint">Mid-point of the cited 28–35% healthy band.</p>
+              <p class="field-error" id="err-targetPct" hidden></p>
+            </div>
+            <div class="field">
+              <label for="wastePct">Kitchen wastage — % of food bought <span class="kind">Assumption</span></label>
+              <input type="number" id="wastePct" inputmode="decimal" step="0.1">
+              <p class="field-hint">Kitchens waste 4–10% of purchases (Champions 12.3 / ReFED data). Only waste above the 4% well-run floor is counted, so nothing is double-counted.</p>
+              <p class="field-error" id="err-wastePct" hidden></p>
+            </div>
+            <div class="field">
+              <label for="billingRatePct">Billing-error rate — % of sales <span class="kind">Assumption</span></label>
+              <input type="number" id="billingRatePct" inputmode="decimal" step="0.1">
+              <p class="field-hint">Follows your billing method; a planning assumption, not a published statistic.</p>
+              <p class="field-error" id="err-billingRatePct" hidden></p>
+            </div>
+            <div class="field">
+              <label for="posReductionPct">Loss a modern POS could remove <span class="kind">Assumption</span></label>
+              <input type="number" id="posReductionPct" inputmode="decimal" step="1">
+              <p class="field-hint">A planning assumption for the comparison below — not a promise.</p>
+              <p class="field-error" id="err-posReductionPct" hidden></p>
+            </div>
+          </div>
+        </details>
+
+        <div class="calc-actions">
+          <button type="submit" class="btn-primary" id="calc-btn">Calculate my loss</button>
+          <button type="button" class="btn-quiet" id="sample-btn">Load a sample restaurant</button>
+        </div>
+        <p class="sample-note" id="sample-note" hidden>SAMPLE figures loaded — one fictional 2-branch restaurant, shown so you can see how the bill works. Replace them with your own numbers.</p>
+      </form>
+    </section>
+
+    <!-- ============ RESULT ============ -->
+    <section class="result-col" id="result-col" hidden aria-live="polite">
+
+      <div class="bill" id="bill">
+        <p class="bill-head">Your monthly leakage — itemised like a bill</p>
+        <p class="bill-sub" id="bill-sub"></p>
+        <dl class="bill-lines">
+          <div class="bill-line">
+            <dt>Food-cost gap <span class="bill-note" id="note-gap"></span></dt>
+            <dd id="line-gap">—</dd>
+          </div>
+          <div class="bill-line" id="row-billing">
+            <dt>Billing errors <span class="bill-note" id="note-billing"></span></dt>
+            <dd id="line-billing">—</dd>
+          </div>
+          <div class="bill-line" id="row-waste">
+            <dt>Wastage above a well-run kitchen <span class="bill-note" id="note-waste"></span></dt>
+            <dd id="line-waste">—</dd>
+          </div>
+          <div class="bill-line" id="row-known" hidden>
+            <dt>Billing errors + wastage <span class="bill-note">your own tracked figure</span></dt>
+            <dd id="line-known">—</dd>
+          </div>
+          <div class="bill-total">
+            <dt>Estimated loss — every month</dt>
+            <dd id="line-total">—</dd>
+          </div>
+          <div class="bill-line">
+            <dt>That is, per branch</dt>
+            <dd id="line-branch">—</dd>
+          </div>
+          <div class="bill-line bill-year">
+            <dt>Cost of your current setup — per year</dt>
+            <dd id="line-year">—</dd>
+          </div>
+        </dl>
+        <p class="bill-foot">ESTIMATE — built from your numbers and the assumptions shown on this page. It is a planning figure, not an audit.</p>
+      </div>
+
+      <section class="card compare-card" aria-labelledby="compare-heading">
+        <h2 id="compare-heading" class="card-title">What a modern POS changes</h2>
+        <p class="compare-intro">A POS does not print money — it closes the specific holes above. These are the published BalanceBit POS capabilities, matched to your loss lines:</p>
+        <ul class="feature-list">
+          <li><strong>Real-time inventory</strong> — stock moves with every bill, so the food-cost gap shows up the same day, not at month-end.</li>
+          <li><strong>Sales reporting</strong> — branch-wise and item-wise reports make leakage visible instead of anecdotal.</li>
+          <li><strong>Transaction &amp; payment processing</strong> — every bill is system-generated, cutting handwritten-bill errors and missed items.</li>
+          <li><strong>Staff &amp; shift management</strong> — who billed what, on which shift, stays on record.</li>
+          <li><strong>Multi-location support</strong> — all branches in one view, with the same menu and prices.</li>
+          <li><strong>Hardware integration</strong> — printers, scanners and cash drawers work with the billing, not beside it.</li>
+          <li><strong>Online / offline sync</strong> — billing continues when the internet drops, and syncs when it returns.</li>
+          <li><strong>Loyalty programs</strong> — repeat guests are recognised and brought back, growing the sales the system protects.</li>
+        </ul>
+        <div class="saving-box">
+          <p class="saving-line">If a modern setup removed <strong id="saving-pct">40%</strong> of this leakage <span class="kind">Assumption — adjust it above</span></p>
+          <p class="saving-figure" id="saving-figure">—</p>
+          <p class="saving-note">could stay in your business every year. We deliberately do not quote a POS price here — the right setup depends on your branches and counters, and that is a conversation, not a calculator trick.</p>
+        </div>
+        <p class="cta-row">
+          <a class="btn-primary btn-link" href="https://pos.balancebitsolutions.com" target="_blank" rel="noopener">See the BalanceBit POS</a>
+          <button type="button" class="btn-quiet" id="print-btn">Print / save my bill</button>
+        </p>
+      </section>
+
+      <section class="card lead-card" aria-labelledby="lead-heading">
+        <h2 id="lead-heading" class="card-title">Get a free walkthrough for your restaurant</h2>
+        <p class="lead-intro">Leave your details and the BalanceBit team will walk you through what this would look like on your own counters — no obligation.</p>
+        <form id="lead-form" novalidate>
+          <div class="field">
+            <label for="leadName">Your name</label>
+            <input type="text" id="leadName" autocomplete="name" placeholder="e.g. Ahmed Raza">
+            <p class="field-error" id="err-leadName" hidden></p>
+          </div>
+          <div class="field">
+            <label for="leadBusiness">Restaurant / business name</label>
+            <input type="text" id="leadBusiness" autocomplete="organization" placeholder="e.g. Raza BBQ, Gulberg">
+            <p class="field-error" id="err-leadBusiness" hidden></p>
+          </div>
+          <div class="field">
+            <label for="leadWhatsapp">WhatsApp number</label>
+            <input type="tel" id="leadWhatsapp" autocomplete="tel" inputmode="tel" placeholder="e.g. 0300 1234567">
+            <p class="field-error" id="err-leadWhatsapp" hidden></p>
+          </div>
+          <button type="submit" class="btn-primary" id="lead-btn">Request my walkthrough</button>
+          <p class="privacy-note">Demo notice: this sample build stores your details only in this browser (local storage) — nothing is sent anywhere. On the live tool, submissions go to the BalanceBit team and are used only to arrange your walkthrough.</p>
+        </form>
+        <div class="lead-success" id="lead-success" hidden>
+          <p class="success-title">Thank you — your request is saved.</p>
+          <p id="success-detail"></p>
+          <button type="button" class="btn-quiet" id="lead-again-btn">Add another request</button>
+        </div>
+      </section>
+
+    </section>
+  </div>
+
+  <footer class="methodology">
+    <h2>How this estimate works</h2>
+    <p><strong>Food-cost gap</strong> = (your food-cost % − target %) × monthly sales, when your % is above target. <strong>Billing errors</strong> = billing-error rate × monthly sales. <strong>Excess wastage</strong> = ingredient spend × (your wastage % − 4% well-run floor), so the waste line never double-counts the food-cost gap. If you entered a known loss, it replaces the billing + wastage lines in full. Staff-on-billing is shown as context for your setup; v1 does not convert it into a cost, because billing wages differ too much between restaurants to assume honestly.</p>
+    <p><strong>Sources:</strong> healthy food-cost band 28–35% — 7shifts, <em>Restaurant Metrics</em> (7shifts.com/blog/restaurant-metrics), corroborated by the Lithos POS food-cost guide. Kitchen waste 4–10% of food purchased — Champions 12.3 / ReFED data compiled in <em>Restaurant Food Waste Statistics</em> (duck-hub.com). Billing-error and POS-reduction percentages are labelled planning assumptions, not published statistics — that is why they sit in the open, adjustable.</p>
+    <p class="foot-brand">A BalanceBit Solutions tool — built as a working sample, 2026-11-22. Estimates only; your real figures come from your own records.</p>
+  </footer>
+
+</main>
+
+<script src="js/engine.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
