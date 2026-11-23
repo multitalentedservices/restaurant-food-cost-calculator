@@ -2,9 +2,9 @@
 
 A free calculator for restaurant owners: enter monthly sales, branches, food cost and billing method → get the monthly cost of food-cost leakage + billing errors **itemised like a restaurant bill**, with every assumption shown and adjustable. Built by the App, Software & Tools Development Department (AICOS-174–199) as its first build, 2026-11-22. Full stage-by-stage record: `BUILD-RECORD.md`. Summary: `BUILD-REPORT.md`.
 
-**Status: QA-done (AICOS-181 written PASS). Gate H (Asad's review, delegated to Muse 2026-11-23) in progress — hosting via GitHub Pages.**
+**Status: QA-done (AICOS-181 written PASS). Hosted on GitHub Pages 2026-11-23; Gate H (Asad's review, delegated to Muse 2026-11-23) — live verification below.**
 
-**Live demo:** _to be confirmed at Gate H — expected https://multitalentedservices.github.io/restaurant-food-cost-calculator/_
+**Live demo:** https://multitalentedservices.github.io/restaurant-food-cost-calculator/
 
 ## Run it
 Open `index.html` in any browser, or serve the folder: `python3 -m http.server` in this directory. No build step, no dependencies, no network needed (fonts and logo are local).
