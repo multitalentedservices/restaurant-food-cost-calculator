@@ -44,3 +44,11 @@ Submissions are stored **only in the browser's localStorage** (`balancebit_calc_
 
 ## Verification
 AICOS-181 §4 A–H pass: **PASS (QA-done)** — see `BUILD-RECORD.md` Stage 5 for the itemised pass, the one P1 found→fixed→re-verified, and what is honestly untested (physical devices, other browsers, field CWV — no hosting in scope).
+
+## Testing
+
+Automated suites live in `tests/` and run against the exact shipped code:
+`node tests/engine.test.js` (79 engine tests, zero dependencies) and, after a
+one-time `cd tests && npm install` (jsdom, dev-only), `node tests/run-all.js`
+(108 tests total). Latest results: **108/108 PASS (2026-11-26)** — see
+`TEST-REPORT.md`. The product itself has zero runtime dependencies.

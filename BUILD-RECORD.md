@@ -175,3 +175,6 @@ Built in `~/workspace/appdev-builds/restaurant-food-cost-calculator/`: `index.ht
 > **GATE H — PASS** (delegated by Asad 2026-11-23; deploy + manual live check + self-pass by Muse). The build is live on GitHub Pages and saved in its own repo with complete files and docs. Status moves from QA-done to **Client-done** under the delegation. Per the approved Build Plan, this PASS is the unlock: **Phase-1 builds are now UNLOCKED.**
 
 **Stage 6 result: GATE H PASS — build complete and live. Recorded 2026-11-23.**
+
+---
+**ADDENDUM — 2026-11-25 (mistake hunt, finding F-B12):** the test-pass claims in this record (engine tests 32/32 · browser functional pass 25/25) rest on this prose record + the screenshots; the test scripts themselves were never committed to the repo, so the passes are NOT re-runnable from the repo as it stands. The claims are not withdrawn — they are marked UNVERIFIED-BY-RERUN until the test scripts are committed. Owning line (Development, AICOS-005/174) to commit the scripts or re-run and file them; until then no one should cite the 32/32 or 25/25 figures as independently verified.

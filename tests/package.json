@@ -1,0 +1,6 @@
+{
+  "name": "restaurant-food-cost-calculator-tests",
+  "private": true,
+  "description": "Re-runnable test suites for the shipped calculator (engine + UI). jsdom is a dev-only test dependency; the product itself has zero dependencies.",
+  "devDependencies": { "jsdom": "^24.1.0" }
+}
