@@ -19,7 +19,7 @@ flowchart TD
     ENG -->|result object| APP
     APP -->|lead + estimate snapshot| LS
 
-    subgraph Prod["Production attach point — DOCUMENTED, NOT BUILT in this sample"]
+    subgraph Prod["Production attach point — BUILT 2026-11-30 (server/ in this repo); deployment pending hosting"]
         API["POST /v1/calculator/leads"]
         DB[("PostgreSQL<br/>calculator_leads table")]
         FU["BalanceBit demo follow-up"]

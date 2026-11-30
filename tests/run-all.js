@@ -7,7 +7,7 @@
 const { spawnSync } = require('child_process');
 const path = require('path');
 let failed = false;
-for (const f of ['engine.test.js', 'ui.test.js']) {
+for (const f of ['engine.test.js', 'ui.test.js', 'leads-api.test.js']) {
   const r = spawnSync(process.execPath, [path.join(__dirname, f)], { stdio: 'inherit' });
   if (r.status !== 0) failed = true;
 }
