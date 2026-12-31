@@ -1,0 +1,7 @@
+
+# Saved to GitHub 31 Dec 2026 — excluded from repo
+node_modules/
+dist/
+.env
+*.pem
+*.key

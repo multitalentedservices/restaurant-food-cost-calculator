@@ -1,7 +1,10 @@
 /* Lead-capture API suite — zero dependencies. Run: node tests/leads-api.test.js */
 'use strict';
 const assert = require('assert');
-const { createLeadsServer, createMemoryStore } = require('../server/leads-api');
+const fs = require('fs');
+const os = require('os');
+const path = require('path');
+const { createLeadsServer, createMemoryStore, createJsonlStore } = require('../server/leads-api');
 
 let passed = 0, failed = 0;
 function check(name, fn) {
@@ -69,6 +72,53 @@ async function main() {
     const h = await fetch(base + '/health');
     assert.strictEqual(h.status, 200);
     assert.strictEqual((await h.json()).leads, 2);
+  });
+  await check('phone alias + business_type + source + inputs accepted and stored', async () => {
+    const r = await post({ name: 'Bilal Khan', business: 'Burger Lab', phone: '0322 9876543', business_type: 'Fast food', source: 'food-cost-calculator', inputs: { monthlySales: 900000, branches: 2, foodCostPct: 36 } });
+    assert.strictEqual(r.status, 201);
+    const row = store.rows[store.rows.length - 1];
+    assert.strictEqual(row.whatsapp, '+923229876543');
+    assert.strictEqual(row.business_type, 'Fast food');
+    assert.strictEqual(row.inputs.monthlySales, 900000);
+    assert.strictEqual(row.inputs.branches, 2);
+  });
+  await check('bad inputs shape -> 400 with field error', async () => {
+    const r = await post({ name: 'Bilal Khan', business: 'Burger Lab', whatsapp: '0322 9876543', inputs: { nested: { deep: 1 } } });
+    assert.strictEqual(r.status, 400);
+    assert.ok((await r.json()).fields.inputs);
+  });
+  await check('CORS preflight -> 204 with allow-origin', async () => {
+    const r = await fetch(base + '/v1/calculator/leads', { method: 'OPTIONS' });
+    assert.strictEqual(r.status, 204);
+    assert.strictEqual(r.headers.get('access-control-allow-origin'), '*');
+  });
+  await check('JSONL file store: record lands on disk, duplicate flagged, reload keeps rows', async () => {
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'calc-leads-'));
+    const file = path.join(dir, 'leads.jsonl');
+    const store2 = createJsonlStore(file);
+    const server2 = createLeadsServer(store2);
+    await new Promise(r => server2.listen(0, '127.0.0.1', r));
+    const base2 = 'http://127.0.0.1:' + server2.address().port;
+    const post2 = body => fetch(base2 + '/v1/calculator/leads', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    });
+    const sample = { name: 'Sara Malik', business: 'Cafe Jsonl', whatsapp: '0333 5551234', business_type: 'Cafe', inputs: { monthlySales: 500000 } };
+    assert.strictEqual((await post2(sample)).status, 201);
+    const lines = fs.readFileSync(file, 'utf8').trim().split('\n');
+    assert.strictEqual(lines.length, 1);
+    const landed = JSON.parse(lines[0]);
+    assert.strictEqual(landed.whatsapp, '+923335551234');
+    assert.strictEqual(landed.business_type, 'Cafe');
+    const dup = await post2(sample);
+    assert.strictEqual(dup.status, 201);
+    assert.strictEqual((await dup.json()).duplicate, true);
+    const h = await fetch(base2 + '/health');
+    assert.strictEqual((await h.json()).leads, 2);
+    server2.close();
+    const reloaded = createJsonlStore(file);
+    assert.strictEqual(reloaded.rows.length, 2);
+    assert.strictEqual(reloaded.findByWhatsapp('+923335551234').length, 2);
+    fs.rmSync(dir, { recursive: true, force: true });
   });
 
   server.close();

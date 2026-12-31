@@ -7,6 +7,8 @@ CREATE TABLE IF NOT EXISTS calculator_leads (
   whatsapp      TEXT NOT NULL,                  -- normalised +92 form
   estimate_monthly INTEGER,                     -- estimate.totalMonthly (PKR), nullable
   estimate_yearly  INTEGER,                     -- estimate.yearly (PKR), nullable
+  business_type TEXT,                           -- optional business_type (board `niche` analogue)
+  inputs        JSONB,                          -- optional calculator-inputs snapshot
   source        TEXT NOT NULL DEFAULT 'food-cost-calculator',
   received_at   TIMESTAMPTZ NOT NULL DEFAULT now()
 );
